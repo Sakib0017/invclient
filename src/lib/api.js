@@ -2,8 +2,20 @@ import axios from 'axios';
 
 export const TOKEN_KEY = 'ict_inventory_token';
 
+const configuredBase = import.meta.env.VITE_API_URL || '/api';
+const baseURL = configuredBase.replace(/\/+$/, '') || '/api';
+
+if (import.meta.env.PROD && !import.meta.env.VITE_API_URL) {
+  // Helpful when a client deployment is missing its environment variable.
+  // The app still calls the same origin at /api.
+  console.warn(
+    '[api] VITE_API_URL is not set. Requests will go to the same origin at /api. ' +
+      'Set VITE_API_URL to your deployed API URL (including /api) and redeploy.'
+  );
+}
+
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || '/api',
+  baseURL,
   timeout: 30000,
 });
 

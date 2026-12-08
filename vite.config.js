@@ -15,17 +15,22 @@ const lucideAlias = existsSync(localLucideBundle)
   ? [{ find: /^lucide-react$/, replacement: localLucideBundle }]
   : [];
 
-// Read the API port from server/.env so the dev proxy always follows the
-// server configuration. This prevents the classic "client calls port 5000 but
-// the API is on 5010" problem if PORT changes.
+// Read the API port from the server env file so the dev proxy always follows
+// the server configuration. This prevents the classic "client calls port 5000
+// but the API is on 5010" problem if PORT changes. Both folder names are
+// checked because the project has been published as both `server/` and
+// `Invserver/`.
 function readServerPort() {
-  try {
-    const envPath = fileURLToPath(new URL('../server/.env', import.meta.url));
-    const env = readFileSync(envPath, 'utf8');
-    const match = env.match(/^\s*PORT\s*=\s*["']?(\d+)/m);
-    if (match) return Number(match[1]);
-  } catch {
-    // server/.env is optional (Vercel provides environment variables)
+  const candidates = ['../Invserver/.env', '../server/.env'];
+  for (const relative of candidates) {
+    try {
+      const envPath = fileURLToPath(new URL(relative, import.meta.url));
+      const env = readFileSync(envPath, 'utf8');
+      const match = env.match(/^\s*PORT\s*=\s*["']?(\d+)/m);
+      if (match) return Number(match[1]);
+    } catch {
+      // Env files are optional (Vercel provides environment variables).
+    }
   }
   return 5000;
 }
@@ -51,5 +56,13 @@ export default defineConfig({
   build: {
     outDir: 'dist',
     sourcemap: false,
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          react: ['react', 'react-dom', 'react-router-dom'],
+          icons: ['lucide-react'],
+        },
+      },
+    },
   },
 });
