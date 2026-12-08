@@ -1,16 +1,39 @@
-# React + Vite
+# ICT Inventory client
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+React + Vite + Tailwind front end for the ICT Asset Inventory & Service Desk.
+This folder is **its own Vercel project** and talks to the separately deployed
+API in `../server`.
 
-Currently, two official plugins are available:
+## Local development
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+```bash
+npm install
+npm run dev        # http://localhost:5173
+```
 
-## React Compiler
+Vite proxies `/api` to `http://localhost:5000`, so run the API at the same time
+(from the repository root: `npm run dev`).
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Environment variables
 
-## Expanding the Oxlint configuration
+| Name | Required | Description |
+| --- | --- | --- |
+| `VITE_API_URL` | Production | Full API base URL including `/api` |
+| `VITE_API_PROXY` | No | Local proxy target, defaults to `http://localhost:5000` |
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+Copy `.env.example` to `.env` only when you want to override the defaults.
+
+## Deploy to Vercel (client project)
+
+1. Import the repository in Vercel.
+2. **Root Directory**:
+   - If this `client/` folder is its own Git repository (`invclient`): leave it **empty**.
+   - If you are deploying the original monorepo: set it to `client`.
+3. Framework preset: **Vite**. Build command `npm run build`, output `dist`
+   (already defined in `client/vercel.json`).
+4. Add `VITE_API_URL` with the deployed API URL, for example
+   `https://ict-inventory-api.vercel.app/api`.
+5. Deploy. `vercel.json` rewrites every non-file route to `index.html` so the
+   React Router pages work on direct visits and refreshes.
+
+The API project must be deployed first so you know its URL.
