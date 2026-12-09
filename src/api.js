@@ -1,13 +1,4 @@
-import axios from "axios";
-
-const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || "http://localhost:5000/api",
-});
-
-api.interceptors.request.use((config) => {
-  const token = localStorage.getItem("token");
-  if (token) config.headers.Authorization = `Bearer ${token}`;
-  return config;
-});
-
-export default api;
+// Legacy duplicate of src/lib/api.js. Every page imports the client from
+// src/lib/api.js, so this file simply re-exports it to keep a single axios
+// instance (and therefore a single auth interceptor).
+export { default, TOKEN_KEY, apiError } from "./lib/api";

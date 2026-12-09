@@ -43,9 +43,11 @@ export default defineConfig({
     alias: lucideAlias,
   },
   server: {
-    host: '127.0.0.1',
+    // `true` listens on all interfaces so the dev server also works when the
+    // project is opened from another device on the LAN.
+    host: true,
     port: 5173,
-    strictPort: true,
+    strictPort: false,
     proxy: {
       '/api': {
         target: apiTarget,
